@@ -1,0 +1,3 @@
+Warehouse schedule
+
+Deliveries arrive Tuesday and Friday mornings.

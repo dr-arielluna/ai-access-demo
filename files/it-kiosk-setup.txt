@@ -1,0 +1,5 @@
+Kiosk setup notes
+
+Sign in with the shared account.
+Password: Example-Only-123
+Restart the kiosk after each update.
