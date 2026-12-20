@@ -1,3 +1,11 @@
-Holiday calendar
+2027 holiday calendar
 
-The office closes on January 1, Memorial Day, July 4, Labor Day, Thanksgiving and December 25.
+The office closes on these days. Stores stay open with reduced hours, except on Thanksgiving and December 25.
+
+Holiday | Date
+New Year's Day | January 1
+Memorial Day | May 31
+Independence Day observed | July 5
+Labor Day | September 6
+Thanksgiving | November 25
+Winter holiday observed | December 24

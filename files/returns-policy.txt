@@ -1,3 +1,5 @@
 Returns policy
 
-Customers can return unused gear within 60 days with a receipt.
+Customers can return unused gear within 60 days with a receipt. Used gear can be returned within 30 days if it is faulty.
+
+Climbing ropes, helmets and opened fuel cannot be returned, for safety reasons. Offer store credit when a customer has no receipt.

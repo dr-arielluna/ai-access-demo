@@ -1,3 +1,9 @@
 Security tips
 
-Report suspicious email to the help desk. Lock your screen when you step away.
+Report suspicious email to the help desk. Do not click first and ask later.
+
+- Lock your screen when you step away.
+- Use the company sign-in app for every work account.
+- Check who can open a file before you share it.
+
+If you lose a laptop or badge, call the help desk right away, day or night.

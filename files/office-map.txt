@@ -1,3 +1,5 @@
 Office map
 
-Meeting rooms are on the second floor. The kitchen is by the east stairs.
+Meeting rooms are on the second floor. The kitchen is by the east stairs, and the quiet room is next to the library.
+
+HR is in room 204, IT is in room 110, and the sales team sits by the north windows.

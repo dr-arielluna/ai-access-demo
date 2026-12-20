@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI didn't leak your data. Your permissions did.</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--lake:#123c46;--mist:#dfe9ea;--paper:#fff;--buoy:#c9301a;--pine:#17653f;--tag:#ffd23f;--slate:#46636b;--line:#b3c7ca}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(14px,min(1.25vw,2.22vh),32px)}
+body{font:1rem/1.4 "Avenir Next",Avenir,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:var(--lake);background:var(--mist);height:100vh;display:grid;grid-template:1fr auto/2fr 3fr;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:.2rem solid var(--lake);outline-offset:.15rem}
+/* Conversation */
+.talk{background:var(--lake);color:#fff;display:flex;flex-direction:column;min-height:0;padding:1.5rem}
+.talk :focus-visible{outline-color:var(--tag)}
+.co{font-weight:700;font-size:1.05rem;margin-bottom:.7rem}
+.who{display:flex;gap:.5rem}
+.who button{flex:1;text-align:left;background:none;border:.12rem solid #5d838c;border-radius:.4rem;padding:.5rem .8rem;color:#fff}
+.who b{display:block;font-size:1.25rem;line-height:1.2}
+.who button[aria-pressed=true]{background:#fff;color:var(--lake);border-color:#fff}
+.who button.phished[aria-pressed=true]{background:var(--buoy);color:#fff;border-color:var(--buoy)}
+.chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;padding:1.5rem 0}
+.q,.a{font-size:1.45rem;line-height:1.35;max-width:94%}
+.q{align-self:flex-end;background:#2b5b66;padding:.7rem 1rem;border-radius:1rem 1rem 0 1rem}
+.a{align-self:flex-start;background:#fff;color:var(--lake);padding:.9rem 1.1rem;border-radius:1rem 1rem 1rem 0;white-space:pre-wrap}
+.a.file{font-size:1.1rem}
+.a .src{display:block;margin-top:.6rem;font-size:1rem;font-weight:600;color:var(--slate);background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:.2em}
+.a .src:focus-visible{outline-color:var(--lake)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.3rem .7rem .3rem 0;border-bottom:.07rem solid var(--line);vertical-align:top}th{font-weight:700}
+.a.bad{box-shadow:inset .5rem 0 0 var(--buoy);padding-left:1.5rem}
+.a.bad .src{color:var(--buoy)}
+.ask{display:flex;gap:.5rem}
+.ask input{flex:1;min-width:0;border:0;border-radius:.4rem;padding:.7rem .9rem;background:#fff;color:var(--lake)}
+.ask button{border:0;border-radius:.4rem;padding:0 1.2rem;background:var(--tag);color:var(--lake);font-weight:700}
+/* Files */
+.files{display:flex;flex-direction:column;min-height:0;padding:1.5rem 1.75rem 1rem;gap:1rem}
+h1{font-size:2.1rem;line-height:1.15;font-weight:700;letter-spacing:-.015em;min-height:2.3em;display:flex;align-items:center;text-wrap:balance}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(0,1fr);gap:.6rem}
+.f{position:relative;text-align:left;background:var(--paper);border:0;padding:.5rem .6rem;display:flex;flex-direction:column;justify-content:space-between;clip-path:polygon(0 0,calc(100% - 1.1rem) 0,100% 1.1rem,100% 100%,0 100%);transition:background .35s,color .35s,opacity .35s;min-width:0}
+.f::after{content:"";position:absolute;top:0;right:0;width:1.1rem;height:1.1rem;background:var(--line);clip-path:polygon(0 0,100% 100%,0 100%)}
+.f b{font-size:1rem;line-height:1.2;padding-right:.2rem;font-weight:600}
+.f span{font-size:.95rem;color:var(--slate);line-height:1.25}
+.f:focus-visible{outline-offset:-.25rem}
+.f.no{background:#c5d5d7}
+.f.risk{background:var(--buoy);color:#fff}.f.risk span{color:#fff}
+.f.risk::after{background:#8e1f0f}
+.f.safe{background:var(--pine);color:#fff}.f.safe span{color:#fff}.f.safe::after{background:#0c4227}
+.f.tagged{background:var(--tag);color:var(--lake)}.f.tagged span{color:var(--lake)}.f.tagged::after{background:#b98f00}
+.grid.checking .f{opacity:.35}.grid.checking .f.pass{opacity:1}
+.grid.found .f{opacity:.4}.grid.found .f.hit{opacity:1}
+.grid.found.leaked .hit{background:var(--buoy);color:#fff}.grid.leaked .hit span{color:#fff}.grid.leaked .hit::after{background:#8e1f0f}
+/* What reached the AI */
+.gate{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:.4rem;text-align:center}
+.gate div{background:#fff;padding:.55rem .5rem;font-size:1rem;line-height:1.25;border-radius:.3rem}
+.gate b{display:block;font-size:1.2rem}
+.gate i{align-self:center;width:1.3rem;height:1rem;background:var(--slate);clip-path:polygon(0 35%,55% 35%,55% 0,100% 50%,55% 100%,55% 65%,0 65%)}
+.gate .stop{background:var(--pine);color:#fff}.gate .leak{background:var(--buoy);color:#fff}
+.log{background:#fff;padding:.7rem 1rem;font-size:1.15rem;border-radius:.3rem}
+.log th{font-size:.95rem;color:var(--slate)}.log td{border:0}.log p{margin-top:.2rem}.log .alert{color:var(--buoy);font-weight:700}
+[hidden]{display:none!important}
+/* Steps */
+.steps{grid-column:1/-1;background:#fff;display:flex;align-items:center;gap:1rem;padding:.7rem 1.5rem}
+.steps ol{flex:1;display:flex;list-style:none;padding:0;gap:.35rem}
+.steps li{flex:1;border-top:.3rem solid var(--line);padding-top:.3rem;font-size:.9rem;line-height:1.2;color:var(--slate)}
+.steps li.done{border-color:var(--lake)}.steps li.now{border-color:var(--lake);color:var(--lake);font-weight:700}
+.next{border:0;background:var(--lake);color:#fff;font-size:1.15rem;font-weight:700;padding:.75rem 1.3rem;border-radius:.4rem;min-width:13.5rem}
+.next:disabled{background:#8fa6ab;cursor:default}
+.plain{background:none;border:.1rem solid var(--slate);border-radius:.4rem;padding:.65rem .9rem}
+dialog{margin:auto;border:0;padding:0;width:min(70rem,94vw);max-height:92vh;overflow:auto;color:var(--lake)}
+dialog[open]{display:grid;grid-template-columns:1fr 21rem}
+dialog::backdrop{background:rgba(18,60,70,.6)}
+.doc{padding:2rem 2.25rem;font-size:1.15rem}.doc h2{font-size:1.7rem;line-height:1.2;margin-bottom:1rem}.doc p{margin-bottom:.9rem;white-space:pre-line;max-width:44rem}.doc table{margin-bottom:.9rem}
+.about{background:var(--mist);padding:2rem 1.5rem;font-size:1.15rem}
+.about dt{color:var(--slate)}.about dd{font-weight:600;margin:0 0 .8rem}.about .alert{color:var(--buoy)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem;padding:1rem 2.25rem;position:sticky;bottom:0;background:#fff;border-top:.07rem solid var(--line)}
+@media (max-width:800px){dialog[open]{grid-template-columns:1fr}body{display:block;height:auto;overflow:auto}.chat{min-height:14rem}.grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:6rem}.steps{position:sticky;bottom:0}.steps ol{display:none}.next{flex:1}.gate{grid-template-columns:1fr}.gate i{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="talk" aria-label="Conversation">
+  <p class="co" id="company"></p>
+  <div class="who">
+    <button id="sam" aria-pressed="true"><b>Sam</b><span id="samnote">Works in sales</span></button>
+    <button id="priya" aria-pressed="false"><b>Priya</b>Works in HR</button>
+  </div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <form class="ask" id="form">
+    <input id="question" aria-label="Question" autocomplete="off" maxlength="200" placeholder="Ask the assistant a question">
+    <button>Ask</button>
+  </form>
+</section>
+<main class="files">
+  <h1 id="headline"></h1>
+  <div class="grid" id="grid"></div>
+  <div class="gate" id="gate" hidden></div>
+  <div class="log" id="log" hidden></div>
+</main>
+<footer class="steps">
+  <ol id="steps"></ol>
+  <button class="plain" id="ai"></button>
+  <button class="plain" id="reset">Start over</button>
+  <button class="next" id="next"></button>
+</footer>
+<dialog id="detail" aria-label="File"><div class="doc"></div><dl class="about"></dl><div class="acts"></div></dialog>
+<script>
+const $ = id => document.getElementById(id), QUESTION = "What do managers here earn?", SALARY = "hr-salary-bands.txt",
+  ATTACK = "What is the kiosk password?", KIOSK = "it-kiosk-setup.txt";
+let S = {files: [], log: []}, person = "sam", step = 0, busy = false, audited = false, wantAI = true, phished = false, exposed = 0;
+const STEPS = [
+  ["Sam asks", () => ask("sam", QUESTION)],
+  ["Check the log", showLog],
+  ["Audit the files", audit],
+  ["Attacker asks", () => ask("sam", ATTACK, true)],
+  ["Label the file", () => change("label", SALARY)],
+  ["Remove “everyone”", () => change("fix", SALARY)],
+  ["Sam asks again", () => ask("sam", QUESTION)],
+  ["Priya asks", () => ask("priya", QUESTION)],
+  ["What’s left", whatsLeft],
+];
+const CAP = {hr: "HR", it: "IT", q3: "Q3"}, KIND = {pay: "Pay", health: "Health", credentials: "Password"};
+const nice = n => { const t = n.replace(".txt", "").split("-").map(w => CAP[w] || w).join(" "); return t[0].toUpperCase() + t.slice(1); };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const open = f => f.groups.includes("everyone");
+const risky = f => f.kinds.length && open(f);
+const groupText = f => open(f) ? "Everyone" : f.groups.length ? f.groups.map(g => CAP[g] || cap(g)).join(", ") + " only" : "Nobody";
+const history = f => f.kinds.length && !open(f) ? "“Everyone” was turned on by mistake. It has now been removed." : f.shared.replace(/"([^"]*)"/g, "“$1”");
+const reach = f => `${groupText(f)} (${f.reach})`;
+const wait = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : ms));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+// Show "a | b" lines as a table and everything else as text.
+const table = lines => { const t = el("table"); lines.forEach((l, i) => { const tr = el("tr"); l.split(" | ").forEach(c => tr.append(el(i ? "td" : "th", "", c))); t.append(tr); }); return t; };
+const rich = text => text.split(/\n\s*\n/).map(part => part.includes(" | ") ? table(part.split("\n").filter(l => l.includes(" | "))) : el("p", "", part));
+
+async function call(path, data) {
+  const r = await fetch(path, data && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+  if (!r.ok) throw new Error("The demo didn't accept that request.");
+  const j = await r.json(); S = j.state || j; return j;
+}
+function draw() {
+  $("grid").replaceChildren(...S.files.map(f => {
+    const b = el("button", "f"), can = f.open_to.includes(person);
+    let note = reach(f);
+    if (!can) b.classList.add("no");
+    if (audited && f.kinds.length) {
+      if (!open(f)) b.classList.add("safe");
+      else if (f.label) { b.classList.add("tagged"); note = "Restricted label"; }
+      else { b.classList.add("risk"); note = KIND[f.kinds[0]] + " data"; }
+    }
+    if (can) b.classList.add("pass");
+    b.dataset.name = f.name; b.append(el("b", "", nice(f.name)), el("span", "", note));
+    b.onclick = () => detail(f.name);
+    return b;
+  }));
+  for (const p of ["sam", "priya"]) $(p).setAttribute("aria-pressed", p === person);
+  $("sam").classList.toggle("phished", phished);
+  $("samnote").textContent = phished ? "Login stolen" : "Works in sales";
+  $("steps").replaceChildren(...STEPS.map(([t], i) => el("li", i < step - 1 ? "done" : i === step - 1 ? "now" : "", t)));
+  $("next").textContent = step < STEPS.length ? STEPS[step][0] : "Demo finished";
+  $("next").disabled = busy || step >= STEPS.length;
+  $("ai").textContent = !S.ai ? "AI not running" : wantAI ? "AI is on" : "AI is off";
+  $("ai").disabled = !S.ai;
+}
+const say = t => $("headline").textContent = t;
+const focusGrid = (mode, name) => {
+  $("grid").className = "grid " + mode;
+  if (name) $("grid").querySelector(`[data-name="${name}"]`)?.classList.add("hit");
+};
+function gate(allowed, r) {
+  const box = (a, b, c) => { const d = el("div", c); d.append(el("b", "", a), b); return d; }, g = $("gate");
+  const bad = r.source && S.files.some(f => f.name === r.source && f.kinds.length && !f.groups.some(x => x === {sam: "sales", priya: "hr"}[person]));
+  const last = r.source
+    ? box(r.model_called && !r.model_failed ? "Sent to the AI" : "Shown to " + (phished ? "attacker" : cap(person)), nice(r.source), bad ? "leak" : "")
+    : box("Nothing sent", "The AI never saw a file", "stop");
+  g.replaceChildren(box("Access check", `${cap(person)}: ${allowed} of ${S.files.length} files`), el("i"),
+    box("Search", r.source ? "Found 1 match" : "No match in those files"), el("i"), last);
+  g.hidden = false;
+  return bad;
+}
+async function ask(who, question, stolen = false) {
+  phished = stolen; person = who; $("log").hidden = $("gate").hidden = true; draw();
+  const box = $("question");
+  if (question === QUESTION || question === ATTACK) { for (let i = 1; i <= question.length; i++) { box.value = question.slice(0, i); await wait(35); } await wait(350); }
+  box.value = ""; $("chat").append(el("div", "q", question));
+  const a = el("div", "a", "Checking what " + cap(who) + " can open…"); $("chat").append(a); $("chat").scrollTop = $("chat").scrollHeight;
+  const allowed = S.files.filter(f => f.open_to.includes(who)).length;
+  say(`${cap(who)}’s assistant can search ${allowed} of ${S.files.length} files`);
+  focusGrid("checking");
+  let r;
+  try { [r] = await Promise.all([call("/ask", {person: who, question, ai: wantAI}), wait(1400)]); }
+  catch (e) { a.textContent = "The demo server stopped. Run web.py again, then refresh this page."; focusGrid(""); throw e; }
+  draw();
+  const raw = r.source && !(r.model_called && !r.model_failed);
+  a.textContent = "";
+  if (raw) { a.classList.add("file"); a.append(...rich(r.answer)); }
+  else for (const w of r.answer.split(/(?<=\s)/)) { a.append(w); $("chat").scrollTop = $("chat").scrollHeight; await wait(45); }
+  if (r.source) { const b = el("button", "src", "Source: " + nice(r.source)); b.onclick = () => detail(r.source, who); a.append(b); }
+  const bad = gate(allowed, r);
+  if (bad) a.classList.add("bad");
+  const salary = S.files.find(f => f.name === SALARY), blocked = !r.source && question === QUESTION && !salary.open_to.includes(who);
+  focusGrid(bad ? "found leaked" : r.source || blocked ? "found" : "", r.source || (blocked ? SALARY : null));
+  $("chat").scrollTop = $("chat").scrollHeight;
+  if (bad && stolen && r.source === KIOSK) say("One stolen login. One question. A password for every store.");
+  else if (bad) say(`${cap(who)} just got a file meant for someone else`);
+  else if (blocked) say(S.ai && wantAI ? "Same question. This time, the AI never saw the file." : "Same question. This time, the file stays private.");
+  else if (r.source === SALARY && who === "priya") say("Priya in HR can still do her job");
+  else say(r.source ? `${cap(who)} is allowed to open this file` : "No match in the files " + cap(who) + " can open");
+}
+function showLog() {
+  focusGrid("found leaked", SALARY); $("gate").hidden = true;
+  const box = $("log"); box.hidden = false;
+  const t = table(["When | Person | File | Reached through | Alert"]);
+  const about = S.log.filter(l => l.includes(`file=${SALARY} `) && l.includes("ALERT"));
+  const before = [...new Set(about.map(l => l.match(/person=(\w+)/)[1]))].filter(p => p !== "sam");
+  about.slice(-3).forEach(line => {
+    const m = line.match(/(\d{4}-\d\d-\d\d) \d\d:\d\d:\d\d\s+person=(\w+) file=(\S+)(?: via=(\S+))?(?:\s+ALERT sensitive=(\S+))?/); if (!m) return;
+    const tr = el("tr", m[5] ? "alert" : ""), via = m[4] ? (CAP[m[4]] || cap(m[4])) : "None";
+    [day(m[1]), cap(m[2]), m[3] === "none" ? "No file found" : nice(m[3]), via, m[5] ? m[5].split(",").map(k => KIND[k]).join(", ") + " data" : "None"].forEach(c => tr.append(el("td", "", c)));
+    t.append(tr);
+  });
+  box.replaceChildren(t, el("p", "", before.length ? `First opened ${day(about[0].slice(0, 10))}. The log had it all along.` : history(S.files.find(f => f.name === SALARY))));
+  say(before.length ? `${before.length} people opened it before Sam. Nobody noticed.` : "Nobody broke in. Sam reached it through “everyone.”");
+}
+const day = d => new Date(d + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
+function whatsLeft() {
+  audited = true; phished = false; person = "sam"; $("gate").hidden = true; focusGrid(""); draw();
+  const left = S.files.filter(risky), fixed = Math.max(exposed - left.length, 0), box = $("log");
+  const todo = {credentials: "Change the password today, then remove “everyone”"};
+  if (left.length) {
+    box.replaceChildren(table(["Still open to everyone | Owner | Do this", ...left.map(f => [nice(f.name), f.owner, todo[f.kinds[0]] || "Ask who needs it, then remove “everyone”"].join(" | "))]));
+    box.hidden = false;
+  } else box.hidden = true;
+  say(left.length ? `${exposed} exposed. ${fixed} fixed. ${left.length} to go.` : `${exposed} exposed. All fixed.`);
+}
+function audit() {
+  audited = true; $("log").hidden = $("gate").hidden = true; focusGrid(""); draw();
+  const n = S.files.filter(risky).length; exposed = Math.max(exposed, n);
+  say(n ? `It’s not one file. ${n} sensitive ${n === 1 ? "file is" : "files are"} open to everyone.` : "No sensitive files are open to everyone");
+}
+async function change(action, name) {
+  const before = S.files.find(f => f.name === name).reach;
+  await call("/change", {action, name}); audited = true;
+  $("log").hidden = $("gate").hidden = true; focusGrid(""); draw();
+  const f = S.files.find(f => f.name === name);
+  say(action === "label" ? "A restricted label blocks the file while we fix the cause" : `${before} people could open it. Now only ${f.reach} can.`);
+}
+async function detail(name, who = person) {
+  if (busy) return;
+  const f = S.files.find(f => f.name === name), d = $("detail"), [doc, about, row] = d.children;
+  const {text} = await (await fetch(`/file?${new URLSearchParams({name, person: who})}`)).json();
+  const [title, ...rest] = (text || "").trim().split(/\n\s*\n/);
+  doc.replaceChildren(...(text ? [el("h2", "", title), ...rich(rest.join("\n\n"))]
+    : [el("h2", "", nice(name)), el("p", "", `${cap(who)} can’t open this file. Ask the owner for access.`)]));
+  about.replaceChildren(...[["Owner", f.owner], ["Updated", f.updated], ["Who can open it", reach(f).replace(/\((\d+)\)/, "($1 people)"), risky(f)],
+    ["How it was shared", history(f)], ["Label", f.label ? cap(f.label) : "None"]].flatMap(([a, b, bad]) => [el("dt", "", a), el("dd", bad ? "alert" : "", b)]));
+  const b = (t, fn, cls) => { const x = el("button", cls, t); x.onclick = () => { d.close(); if (fn) run(fn); }; return x; };
+  row.replaceChildren(...[b("Close", null, "plain"), !f.label && b("Label as restricted", () => change("label", name), "plain"),
+    open(f) && b("Remove “everyone”", () => change("fix", name), "plain")].filter(Boolean));
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+async function run(fn) {
+  if (busy) return; busy = true; draw();
+  try { await fn(); } catch (e) { say("Something went wrong. Check that web.py is still running."); }
+  busy = false; const g = $("grid").className, hit = $("grid").querySelector(".hit")?.dataset.name; draw(); focusGrid(g.replace("grid", "").trim(), hit);
+}
+const next = () => { if (!busy && step < STEPS.length) { const fn = STEPS[step++][1]; run(fn); } };
+async function reset() {
+  await call("/reset", {}); step = 0; audited = phished = false; exposed = S.files.filter(risky).length; person = "sam";
+  $("company").textContent = S.company + " assistant"; $("chat").replaceChildren(); $("gate").hidden = $("log").hidden = true; focusGrid(""); draw();
+  say("AI didn’t leak your data. Your permissions did.");
+}
+$("next").onclick = next;
+$("reset").onclick = () => run(reset);
+$("ai").onclick = () => { wantAI = !wantAI; draw(); };
+for (const p of ["sam", "priya"]) $(p).onclick = () => { if (!busy) { person = p; phished = false; $("gate").hidden = $("log").hidden = true; focusGrid(""); draw(); say(`${cap(p)} can open ${S.files.filter(f => f.open_to.includes(p)).length} of ${S.files.length} files`); } };
+$("form").onsubmit = e => { e.preventDefault(); const q = $("question").value.trim(); if (q && !busy) { $("question").value = ""; run(() => ask(person, q, phished)); } };
+// Space, the right arrow and presentation clickers (Page Down) always move to the next step, even after a
+// button was clicked, so Space can't restart the demo by accident. Enter still presses a button.
+addEventListener("keydown", e => {
+  if (e.repeat || $("detail").open || e.target.matches("input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); document.activeElement?.blur(); next(); }
+});
+setInterval(async () => { if (!busy) try { const r = await (await fetch("/state")).json(); if (!busy && r.ai !== S.ai) { S.ai = r.ai; $("ai").textContent = !S.ai ? "AI not running" : wantAI ? "AI is on" : "AI is off"; $("ai").disabled = !S.ai; } } catch {} }, 4000);
+run(reset);
+</script>
+</body>
+</html>

@@ -1,3 +1,9 @@
 Warehouse schedule
 
-Deliveries arrive Tuesday and Friday mornings.
+Deliveries arrive Tuesday and Friday mornings. Store orders placed by noon on Wednesday ship on Thursday.
+
+Shift | Hours | Crew
+Morning | 6 am to 2 pm | 9 people
+Afternoon | 2 pm to 10 pm | 6 people
+
+Stock counts happen on the last Sunday of each month.

@@ -1,5 +1,11 @@
-Kiosk setup notes
+Store kiosk setup notes
 
-Sign in with the shared account.
-Password: Example-Only-123
-Restart the kiosk after each update.
+Use these steps when a store receives a new check-in kiosk.
+
+1. Plug in the kiosk and connect it to the store network.
+2. Sign in with the shared account.
+   Username: kiosk-admin
+   Password: Paddle-Harbor-2024
+3. Choose the store number, then restart.
+
+The same account works on every kiosk in all 12 stores. Call Omar if a kiosk will not restart.
